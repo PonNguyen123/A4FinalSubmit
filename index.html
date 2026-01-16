@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>PetNourish VN</title>
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <!-- Falling icons layer -->
+  <div id="fall-layer" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">PN</div>
+      <div class="brand-text">
+        <div class="title">PetNourish</div>
+        <div class="subtitle">Dành cho Pet Owners Việt Nam</div>
+      </div>
+    </div>
+    <button id="btnQuickHelp" class="chip">Hướng dẫn</button>
+  </header>
+
+  <main class="main">
+    <!-- INTRO -->
+    <section id="view-intro" class="view active">
+      <div class="panel intro-panel">
+        <div class="panel-header">
+          <h1>Chào mừng bạn 👋</h1>
+          <p class="muted">
+            PetNourish giúp bạn tìm nơi cần đến (Shop / Thú y / Hub) và mua sắm nhanh cho thú cưng.
+          </p>
+        </div>
+
+        <div class="steps">
+          <div class="step" data-step="1">
+            <div class="step-title">1) Bạn nuôi pet gì?</div>
+            <div class="seg">
+              <button class="seg-btn" data-pet="cat">🐱 Mèo</button>
+              <button class="seg-btn" data-pet="dog">🐶 Chó</button>
+              <button class="seg-btn" data-pet="others">✨ Khác</button>
+            </div>
+          </div>
+
+          <div class="step" data-step="2">
+            <div class="step-title">2) Bạn muốn ưu tiên tìm gì trên bản đồ?</div>
+            <div class="seg">
+              <button class="seg-btn" data-type="store">🛍️ Food Stores</button>
+              <button class="seg-btn" data-type="vet">🏥 Veterinary</button>
+              <button class="seg-btn" data-type="hub">🏠 Hub</button>
+            </div>
+          </div>
+
+          <div class="step" data-step="3">
+            <div class="step-title">3) Cách dùng nhanh</div>
+            <div class="guide">
+              <div class="guide-text" id="introGuideText">
+                Chọn pet và loại địa điểm. Sau đó sang tab <b>Bản đồ</b> để bật GPS + tìm điểm đến.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- glowing guide frame -->
+        <div class="glow-frame" id="glowFrame" aria-hidden="true"></div>
+
+        <div class="panel-actions">
+          <button id="btnStartMap" class="btn primary">Bắt đầu với Bản đồ</button>
+          <button id="btnStartShop" class="btn">Mua sắm ngay</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAP -->
+    <section id="view-map" class="view">
+      <div class="panel map-panel">
+        <div class="map-top">
+          <div class="search">
+            <input id="mapSearch" type="text" placeholder="Bạn muốn đi đâu? (HCM / Hà Nội / Đà Nẵng)" autocomplete="off"/>
+            <button id="btnMapSearch" class="btn tiny primary">Tìm</button>
+          </div>
+          <div id="mapSuggest" class="suggest"></div>
+
+          <div class="row">
+            <div class="chip muted">Ưu tiên: <span id="prefTypeLabel">—</span></div>
+            <button id="btnSavedPlaces" class="chip">Đã lưu</button>
+          </div>
+        </div>
+
+        <div id="map" class="map"></div>
+
+        <!-- Map Buttons -->
+        <div class="map-buttons">
+          <button id="btnZoomIn" class="fab">＋</button>
+          <button id="btnZoomOut" class="fab">－</button>
+          <button id="btnTarget" class="fab">🎯</button>
+          <button id="btnFull" class="fab">⛶</button>
+          <button id="btnBack" class="fab hidden">↩</button>
+          <button id="btnEmergency" class="fab danger">🚨</button>
+        </div>
+
+        <div class="map-bottom">
+          <div class="route-card" id="routeCard">
+            <div class="route-title">Lộ trình</div>
+            <div class="route-meta" id="routeMeta">Chưa có tuyến. Hãy tìm điểm đến.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Saved places modal -->
+      <div id="modalSaved" class="modal hidden">
+        <div class="modal-card">
+          <div class="modal-head">
+            <div class="modal-title">Địa điểm đã lưu</div>
+            <button class="chip" data-close="modalSaved">Đóng</button>
+          </div>
+          <div id="savedList" class="list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHOP -->
+    <section id="view-shop" class="view">
+      <div class="panel shop-panel">
+        <div class="panel-header">
+          <h2>Mua sắm</h2>
+          <p class="muted">Tìm đồ ăn, đồ dùng, dịch vụ… (demo theo dữ liệu VN)</p>
+        </div>
+
+        <div class="shop-top">
+          <div class="search">
+            <input id="shopSearch" type="text" placeholder="Tìm sản phẩm: Royal Canin, whiskas, vaccine…" autocomplete="off"/>
+            <button id="btnShopSearch" class="btn tiny primary">Tìm</button>
+          </div>
+          <div id="shopSuggest" class="suggest"></div>
+
+          <div class="filters">
+            <button class="chip" data-filter="cheapest">Rẻ nhất</button>
+            <button class="chip" data-filter="bestseller">Best seller</button>
+            <button class="chip" data-filter="highprotein">Protein cao</button>
+            <button class="chip" data-filter="lowkcal">Ít kcal</button>
+            <button class="chip" data-filter="toprated">Đánh giá cao</button>
+          </div>
+
+          <div class="row">
+            <button id="btnCompare" class="btn">So sánh (<span id="compareCount">0</span>/3)</button>
+            <button id="btnOpenCart" class="btn primary">Giỏ hàng (<span id="cartCount">0</span>)</button>
+          </div>
+        </div>
+
+        <div id="productList" class="cards"></div>
+      </div>
+
+      <!-- Compare modal -->
+      <div id="modalCompare" class="modal hidden">
+        <div class="modal-card">
+          <div class="modal-head">
+            <div class="modal-title">So sánh sản phẩm</div>
+            <button class="chip" data-close="modalCompare">Đóng</button>
+          </div>
+          <div id="compareTable" class="compare"></div>
+        </div>
+      </div>
+
+      <!-- Cart modal -->
+      <div id="modalCart" class="modal hidden">
+        <div class="modal-card">
+          <div class="modal-head">
+            <div class="modal-title">Giỏ hàng</div>
+            <button class="chip" data-close="modalCart">Đóng</button>
+          </div>
+          <div id="cartList" class="list"></div>
+          <div class="cart-footer">
+            <div class="muted">Voucher demo: -10% cho đơn online</div>
+            <div class="row space">
+              <div><b>Tổng:</b> <span id="cartTotal">0đ</span></div>
+              <div class="row">
+                <button id="btnCartGo" class="btn">GO (tới cửa hàng)</button>
+                <button id="btnCartShip" class="btn primary">SHIP (tìm shipper)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shipper modal -->
+      <div id="modalShipper" class="modal hidden">
+        <div class="modal-card">
+          <div class="modal-head">
+            <div class="modal-title">Đang tìm shipper…</div>
+            <button class="chip" data-close="modalShipper">Đóng</button>
+          </div>
+          <div class="shipper">
+            <div class="shipper-card">
+              <div class="avatar">🚴</div>
+              <div>
+                <div><b id="shipperName">Anh Minh</b></div>
+                <div class="muted">Chờ khoảng: <b id="shipperEta">6 phút</b></div>
+                <div class="muted">Biển số (demo): <b>59X1-123.45</b></div>
+              </div>
+            </div>
+            <div class="muted">Bạn sẽ thấy vị trí shipper (demo) trên bản đồ.</div>
+            <button id="btnShowShipperOnMap" class="btn primary">Xem trên Bản đồ</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACCOUNT -->
+    <section id="view-account" class="view">
+      <div class="panel account-panel">
+        <div class="panel-header">
+          <h2>Tài khoản & Gói</h2>
+          <p class="muted">Demo login + nâng cấp gói (Standard / Premium / Elite)</p>
+        </div>
+
+        <div class="plans">
+          <button class="plan" data-plan="standard">
+            <div class="plan-name">Standard</div>
+            <div class="plan-desc">Cơ bản: Map + shop + lưu địa điểm</div>
+          </button>
+          <button class="plan" data-plan="premium">
+            <div class="plan-name">Premium</div>
+            <div class="plan-desc">Thêm: thông báo sale + love + ưu tiên gợi ý</div>
+          </button>
+          <button class="plan" data-plan="elite">
+            <div class="plan-name">Elite</div>
+            <div class="plan-desc">Thêm: voucher tốt hơn + hỗ trợ ưu tiên</div>
+          </button>
+        </div>
+
+        <div class="login">
+          <div class="field">
+            <label>Email</label>
+            <input id="loginEmail" type="email" placeholder="pon@gmail.com" />
+          </div>
+          <div class="field">
+            <label>Mật khẩu</label>
+            <input id="loginPass" type="password" placeholder="••••••••" />
+          </div>
+          <div class="row">
+            <button id="btnLogin" class="btn primary">Đăng nhập</button>
+            <button id="btnLogout" class="btn">Đăng xuất</button>
+          </div>
+          <div id="loginStatus" class="muted"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom nav -->
+  <nav class="bottom-nav">
+    <button class="tab active" data-go="intro">Giới thiệu</button>
+    <button class="tab" data-go="map">Bản đồ</button>
+    <button class="tab" data-go="shop">Mua sắm</button>
+    <button class="tab" data-go="account">Tài khoản</button>
+  </nav>
+
+  <!-- Leaflet -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- App -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
